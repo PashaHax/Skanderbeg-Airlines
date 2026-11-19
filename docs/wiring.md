@@ -11,7 +11,7 @@
 | D11 | 74HC595 DS / data (via cable) | |
 | D13 | 74HC595 SH_CP / clock (via cable) | |
 | D8 | 74HC595 ST_CP / latch (via cable) | |
-| D3 | Stick shaker: 1 kΩ to 2N2222 base | PWM. Motor between a separate 5V supply (USB power bank or adapter, ground shared with the Nano) and the collector, emitter to GND, 1N4007 across the motor (stripe to 5V). Don't run the motor off the Nano's 5V pin: USB can't supply it reliably |
+| D3 | Stick shaker: 330 Ω to 2N2222 base | PWM. Motor between a separate 5V supply (USB power bank or adapter, ground shared with the Nano) and the collector, emitter to GND, 1N4007 across the motor (stripe to 5V). Don't run the motor off the Nano's 5V pin: USB can't supply it reliably |
 | D2 | MASTER switch output | 10 kΩ pulldown to GND |
 | D4 | ENGINE START switch output | 10 kΩ pulldown to GND |
 | D7 | GUNS ARM switch output | 10 kΩ pulldown to GND |

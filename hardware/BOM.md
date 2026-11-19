@@ -1,20 +1,27 @@
 # Bill of materials
 
-Prices checked Nov 18, 2026 from retailer and price-tracker pages. Confirm live prices before ordering. Order by **Nov 19**.
+Confirm live prices before ordering. Order by **Nov 19**.
 
 ## To buy
 
-| Item | Qty | Source | Approx. price (USD) | Status |
-| --- | --- | --- | --- | --- |
-| Thrustmaster T.16000M FCS flight stick (stick only, not HOTAS or Flight Pack) | 1 | Amazon or retailer | 60 to 90 | |
-| SparkFun COM-11310 illuminated toggle with missile cover | 3 | SparkFun | 4.75 each | |
-| RJ45 to screw terminal breakout (SchmalzTech mini at RobotShop, or a generic 2-pack) | 2 | RobotShop / Amazon | 9.99 each | |
-| Cat6 Ethernet cable, 15 ft, straight-through | 1 | Any | check | |
-| 5V power supply, 3A or more | 1 | Any | check | |
-| 7.5 to 9V power supply, 2A | 1 | Any | check | |
-| Pre-wired 1.8mm or SMD nano LEDs (red, green, white, yellow) | 1 set | Amazon | check | |
-| Small powered speaker | 1 | Any | check | |
-| Brass tube for the display stand | 1 | Hobby store | check | |
+Prices checked Nov 19, 2026. Before tax and shipping.
+
+| Item | Qty | Source | Unit price (USD) | Line total (USD) | Status |
+| --- | --- | --- | --- | --- | --- |
+| Thrustmaster T.16000M FCS flight stick (stick only, not HOTAS or Flight Pack) | 1 | Thrustmaster store / Walmart ($64.99 seen at Newegg) | 79.99 | 79.99 | |
+| SparkFun COM-11310 illuminated toggle with missile cover | 3 | SparkFun | 4.75 | 14.25 | |
+| SchmalzTech RJ45 mini screw-terminal breakout | 2 | RobotShop | 9.99 | 19.98 | |
+| Cat6 Ethernet cable, 15 ft (Tripp Lite or similar) | 1 | Office Depot / any | 8.99 | 8.99 | |
+| 5V 3A wall adapter, 5.5x2.1mm barrel | 1 | RobotShop (generic ones are cheaper) | 17.57 | 17.57 | |
+| SparkFun TOL-31173 9V 2A wall adapter | 1 | SparkFun | 10.95 | 10.95 | |
+| Pre-wired 0603 SMD LEDs, 20-pack (red, green, white, yellow) | 4 | EVE Modeler | 7.99 | 31.96 | |
+| USB-powered mini speaker | 1 | Walmart / any | 11.19 | 11.19 | |
+| K&S 1/4 in round brass tube, 12 in | 1 | Hobby or hardware store | 2.99 | 2.99 | |
+| **Total** | | | | **197.87** | |
+
+With NYC sales tax (8.875%): about $215. Shipping from SparkFun, RobotShop and EVE Modeler is extra.
+
+Not priced yet: 2 DC barrel-jack-to-screw-terminal adapters for the wall adapters. The stick shaker's separate 5V can come from any USB phone charger the team already owns.
 
 ## From the challenge kit
 
