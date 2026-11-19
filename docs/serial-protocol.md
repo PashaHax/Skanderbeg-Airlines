@@ -1,46 +1,49 @@
-# Serial protocol: laptop ⇄ Nano
+# Serial protocol: flight computer ⇄ laptop
 
-USB serial at **115200 baud**, plain ASCII lines ending in `\n`. ASCII is slower than binary but you can test it by typing into the Arduino Serial Monitor.
+USB serial at **115200 baud**, plain ASCII. The exhibit runs without a laptop; this link only feeds the optional viewer.
 
-## Laptop → Nano: command, about 50 times a second
+## Nano → laptop: telemetry, every 50 ms
 
 ```
-C,<bank>,<pitch>,<prop>,<lights>,<shake>
+T,<bank>,<pitch>,<heading>,<airspeed>,<altitude>,<rpm>,<throttle>,<flags>,<stickX>,<stickY>,<servoBank>,<servoPitch>,<shake>
 ```
 
-| Field | Type | Range | Meaning |
+| # | Field | Units | Notes |
 | --- | --- | --- | --- |
-| `bank` | int | -45 to 45 | Bank angle in degrees, positive = right wing down |
-| `pitch` | int | -20 to 20 | Pitch angle in degrees, positive = nose up |
-| `prop` | int | 0 to 100 | Prop speed in percent of the capped maximum |
-| `lights` | int | 0 to 255 | Bitmask, one bit per 74HC595 output (below) |
-| `shake` | int | 0 to 100 | Stick shaker intensity in percent |
+| 1 | `bank` | 0.1° | Flight computer command. Positive = right wing down |
+| 2 | `pitch` | 0.1° | Flight computer command. Positive = nose up |
+| 3 | `heading` | ° | 0 to 359 |
+| 4 | `airspeed` | mph | |
+| 5 | `altitude` | ft | |
+| 6 | `rpm` | rpm | 0 when the engine is off |
+| 7 | `throttle` | % | 0 to 100 |
+| 8 | `flags` | bitmask | See below |
+| 9 | `stickX` | 0.01 | Smoothed stick, -100 (left) to 100 (right) |
+| 10 | `stickY` | 0.01 | Smoothed stick, -100 (forward) to 100 (pulled back) |
+| 11 | `servoBank` | 0.1° | Rate-limited servo output |
+| 12 | `servoPitch` | 0.1° | Rate-limited servo output |
+| 13 | `shake` | % | Stick shaker intensity |
 
-The Nano clamps every field to its range, so a bad value from the laptop can't drive a servo into a hard stop.
+Example: `T,-186,78,347,350,3245,2564,92,83,0,0,-186,78,0`
 
-### Light bits
+### Flags
 
-| Bit | Value | Light |
+| Bit | Value | Meaning |
 | --- | --- | --- |
-| 0 | 1 | Left wingtip, red |
-| 1 | 2 | Right wingtip, green |
-| 2 | 4 | Tail, white |
-| 3 | 8 | Cockpit |
-| 4 | 16 | Left wing guns |
-| 5 | 32 | Right wing guns |
-| 6 | 64 | Spare |
-| 7 | 128 | Spare |
+| 0 | 1 | MASTER on |
+| 1 | 2 | Engine running |
+| 2 | 4 | Guns firing |
+| 3 | 8 | Stalled |
+| 4 | 16 | Fly-by-wire mode (clear = Manual) |
+| 5 | 32 | Attract mode |
+| 6 | 64 | Mission running |
 
-Example: nav lights on, everything else off → `C,0,0,0,7,0`
+## Laptop → Nano: commands
 
-## Nano → laptop: switch state
+Single characters, no newline needed.
 
-```
-S,<master>,<start>,<guns>
-```
-
-Each field is `0` or `1`. Sent whenever a switch changes and every 200 ms otherwise.
-
-## Watchdog
-
-If the Nano receives no valid `C` line for **250 ms**, it enters the safe state: servos to 0°, prop off, shaker off, nav lights only. It leaves the safe state on the next valid command.
+| Char | Action |
+| --- | --- |
+| `m` | Toggle Fly-by-wire / Manual |
+| `r` | Start the mission |
+| `a` | Abort the mission |

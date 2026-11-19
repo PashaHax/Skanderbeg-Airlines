@@ -1,34 +1,58 @@
 # Architecture
 
-## Data flow
+## The Nano is the flight computer
 
-1. **Stick → laptop.** The Thrustmaster T.16000M plugs into the laptop over USB. The browser reads it with the Gamepad API.
-2. **Flight model (browser).** Stick deflection sets a roll and pitch *rate*. Throttle sets target airspeed. Angles integrate over time. Low airspeed with the nose up causes a stall.
-3. **Control law (browser).**
-   - *Fly-by-wire mode:* bank limited to ±45°, pitch to ±20°, and pitch-up is blocked near stall speed (envelope protection).
-   - *Manual mode:* only the mechanical limits apply, so the visitor can stall it and feel the stick shaker.
-4. **Laptop → Nano.** About 50 command lines a second over USB serial (see [serial-protocol.md](serial-protocol.md)).
-5. **Nano → model.** The Nano sits in the panel and sends raw servo, motor and light signals down the Cat6 cable. The model end has no processor, so there is nothing there to crash.
-6. **HUD and digital twin.** The same flight state drives the on-screen gauges and the 3D plane, so screen and model always agree.
+Everything that makes the exhibit work runs on the Arduino Nano in the control panel. That keeps the parts cost low and means the exhibit can stay at the museum with nothing but power.
 
-## Why the Nano is in the panel, not the model
+Each 20 ms (50 Hz) control tick:
 
-- The switches and stick shaker are in the panel, so they wire straight to the Nano.
-- Servo PWM, motor PWM and the 74HC595 lines travel fine over 15 ft of Cat6.
-- Firmware can be updated without touching the model.
+1. **Read inputs.** Arcade stick microswitches, MASTER switch, GUNS, MODE and MISSION buttons. The throttle encoder is counted by a pin-change interrupt so no detent is missed.
+2. **Smooth the stick.** The arcade stick is on/off, so the firmware ramps each axis from 0 to full over a third of a second. The plane moves smoothly even though the input is digital.
+3. **Flight model.** Stick deflection sets a roll and pitch *rate*. Throttle sets target airspeed; climbing bleeds it off. Angles integrate over time. Heading and altitude follow from bank and pitch.
+4. **Control law.**
+   - *Fly-by-wire:* blocks nose-up commands near stall speed, pushes the nose down below it, and returns the wings and nose to level when the stick is released. The plane cannot stall.
+   - *Manual:* only the mechanical limits apply. Low airspeed with the nose up stalls the plane: the nose drops, the wings rock, and the stick shaker runs at full.
+5. **Outputs.** Servo targets are clamped to the gimbal limits (±45° bank, ±20° pitch) and rate-limited to 75°/s so the model never jerks. Prop speed follows throttle, capped so the 130 motor never sees more than about 6V. Lights, shaker and engine sound update.
+
+Every 50 ms (20 Hz) the Nano prints one telemetry line over USB ([serial-protocol.md](serial-protocol.md)). Nothing needs to be listening.
+
+## Modes
+
+| State | When | What happens |
+| --- | --- | --- |
+| Attract | 60 s with no input and MASTER off (also at power-up) | Plane banks gently, prop idles, nav lights blink, no sound |
+| Parked | MASTER on, engine off | Wings level, cockpit light on |
+| Flying | Engine started with the throttle knob | Flight model and control law run; throttle starts at 40% |
+| Mission | MISSION button | 31 s scripted sortie (takeoff, left and right turns, dive, gun pass, pull-up). Stick input hands control back to the visitor |
+
+## The laptop is optional
+
+Plug the Nano into a laptop over USB and open the viewer in `web/`:
+
+- **Cockpit HUD:** attitude indicator, airspeed, altitude, heading, RPM, throttle, mode, stall and low-airspeed warnings.
+- **Telemetry graphs (judges' view):** stick input vs. flight computer command vs. servo output for roll and pitch over the last 10 seconds. This shows the control law working: the command lags and smooths the input, and in fly-by-wire it returns to level on its own.
+- The viewer can also toggle the mode (`m`) and start the mission (`r`).
+
+Unplugging the laptop changes nothing about how the exhibit runs.
 
 ## Fail-safes
 
 | Failure | What happens |
 | --- | --- |
-| Browser or laptop crash | Nano watchdog (250 ms) centers servos, stops the prop, nav lights only |
-| Cable pulled | Pulldowns on the DRV8871 inputs stop the prop; servos stop receiving pulses and hold |
-| Bad command values | Nano clamps every field to its legal range |
-| Visitor walks away | Browser returns to attract mode after 60 s with no input |
+| Firmware hangs | Hardware watchdog reboots the Nano within 2 s; it comes back up in attract mode |
+| MASTER switched off | Engine and prop stop, plane parks wings-level |
+| Cable to the model pulled | Pulldown on the DRV8871 input stops the prop; servos stop receiving pulses |
+| Laptop unplugged or crashes | No effect; the exhibit doesn't depend on it |
+| Visitor walks away | Attract mode after 60 s |
+| Stick held hard over | Bank and pitch clamp at the gimbal's mechanical limits |
+
+## Testing
+
+- `firmware/test/run_tests.sh` runs the real firmware against fake pins and a fake clock through 32 scenarios (all passing).
+- The firmware is compiled for the ATmega328P with the standard Arduino core: about 15 KB of flash (50%) and 480 bytes of RAM (23%), no compiler warnings.
+- The viewer's telemetry parser was checked against 3,875 telemetry lines produced by the simulation, with zero parse failures.
 
 ## Still to build
 
-- 3D digital twin (Three.js) in `web/`
-- Engine, gun and narration audio
-- Mission sequence and scored mission game
-- Telemetry graphs (judges' mode)
+- 3D digital twin in the viewer (Three.js)
+- Better engine sound (the Nano's `tone()` gives a buzz, not a recording)
