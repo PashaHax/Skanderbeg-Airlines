@@ -21,3 +21,6 @@ node_modules/
 
 # Test binary
 firmware/test/sim_test
+
+# Test binaries
+firmware/test/engine_demo_test
