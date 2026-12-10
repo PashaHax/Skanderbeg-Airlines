@@ -1,7 +1,7 @@
 // Host-side tests for the engine demo sketch. Build: g++ -std=c++17 -I. -w engine_demo_test.cpp -o engine_demo_test
 #include "Arduino.h"
 uint8_t PINC=0xFF,PCICR,PCMSK1,MCUSR; int pinState[22]; int analogState[22]; unsigned long simMillis=0;
-int lastAnalogWrite[22]; int lastTone; uint8_t lastShift; SerialT Serial;
+int lastAnalogWrite[22]; int lastTone; uint8_t lastShift; SerialT Serial; int pinOut[22];
 #include "../engine_demo/engine_demo.ino"
 void run(unsigned long ms){ for(unsigned long i=0;i<ms;i++){ simMillis++; loop(); } }
 void tap(int pin){ pinState[pin]=LOW; run(80); pinState[pin]=HIGH; run(80); }

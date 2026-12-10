@@ -2,7 +2,7 @@
 // Build and run: ./run_tests.sh
 #include "Arduino.h"
 uint8_t PINC=0xFF,PCICR,PCMSK1,MCUSR; int pinState[22]; int analogState[22]; unsigned long simMillis=0;
-int lastAnalogWrite[22]; int lastTone; uint8_t lastShift; SerialT Serial;
+int lastAnalogWrite[22]; int lastTone; uint8_t lastShift; SerialT Serial; int pinOut[22];
 #include "../flight_computer/flight_computer.ino"
 void run(unsigned long ms){ for(unsigned long i=0;i<ms;i++){ simMillis++; loop(); } }
 float bankDeg(){ return (bankServo.us-1500)/US_PER_DEG; }

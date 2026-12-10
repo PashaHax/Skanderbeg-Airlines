@@ -32,7 +32,7 @@ inline unsigned long millis(){return simMillis;}
 inline unsigned long micros(){return simMillis*1000;}
 inline void pinMode(uint8_t,uint8_t){}
 inline int digitalRead(uint8_t p){return pinState[p];}
-inline void digitalWrite(uint8_t,uint8_t){}
+extern int pinOut[22]; inline void digitalWrite(uint8_t p,uint8_t v){pinOut[p]=v;}
 inline int analogRead(uint8_t p){return analogState[p];}
 inline void analogWrite(uint8_t p,int v){lastAnalogWrite[p]=v;}
 inline void shiftOut(uint8_t,uint8_t,uint8_t,uint8_t v){lastShift=v;}

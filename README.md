@@ -42,7 +42,10 @@ Full details: [docs/architecture.md](docs/architecture.md), [docs/serial-protoco
 
 | Path | What's in it |
 | --- | --- |
-| `firmware/flight_computer/` | Arduino sketch: the whole exhibit runs from this |
+| `firmware/exhibit/` | **Show build.** Nano sketch: engine, sound, lights, knob, light sensor, joystick, tilt servos and screen data. Each add-on has an on/off switch at the top |
+| `firmware/cockpit_display/` | Sketch for the ESP32 "Cheap Yellow Display": artificial horizon, airspeed, altitude, heading, throttle, stall warning |
+| `firmware/engine_demo/` | First bench test: motor and sound with four buttons |
+| `firmware/flight_computer/` | Original panel design (arcade stick, encoder, 74HC595 lights) |
 | `firmware/test/` | Simulation tests that run the real firmware on a laptop |
 | `web/` | Optional browser viewer: cockpit HUD and judges' telemetry graphs |
 | `docs/` | Architecture, telemetry protocol, wiring and pinout, build log |
@@ -50,7 +53,13 @@ Full details: [docs/architecture.md](docs/architecture.md), [docs/serial-protoco
 
 ## Quick start
 
-### Firmware
+### Show build (Nano + screen)
+
+1. Nano: open `firmware/exhibit/exhibit.ino`. Board **Arduino Nano**, Processor **ATmega328P (Old Bootloader)**. Switch off any part that isn't wired yet (`USE_SERVOS` starts off). Keep hands off the joystick while it boots: it reads the stick's center then.
+2. Screen: install the **esp32** board package (Boards Manager) and the **LovyanGFX** library (Library Manager). Open `firmware/cockpit_display/cockpit_display.ino`, board **ESP32 Dev Module**, upload. With nothing connected it plays a demo labeled NO SIGNAL FROM NANO.
+3. Wire Nano TX1 → 10k → screen P3 GPIO35, 20k from GPIO35 to GND, and join the grounds.
+
+### Original flight computer firmware
 
 1. Open `firmware/flight_computer/flight_computer.ino` in the Arduino IDE.
 2. Board: **Arduino Nano**. Processor: **ATmega328P (Old Bootloader)** for most clone Nano V3 boards; try the other option if upload fails.
@@ -64,7 +73,7 @@ Full details: [docs/architecture.md](docs/architecture.md), [docs/serial-protoco
 firmware/test/run_tests.sh
 ```
 
-Runs 32 scenario tests against the real firmware code with fake pins and a fake clock: attract mode, engine start, throttle, fly-by-wire stall protection, manual stall and stick shaker, guns, the mission, MASTER shutdown and more. Run them before every push that touches the firmware.
+Runs the scenario tests (32 for the flight computer, plus the engine demo and exhibit suites) against the real firmware code with fake pins and a fake clock: attract mode, engine start, throttle, fly-by-wire stall protection, manual stall and stick shaker, guns, the mission, MASTER shutdown and more. Run them before every push that touches the firmware.
 
 ### Telemetry viewer (optional)
 
